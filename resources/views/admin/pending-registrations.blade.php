@@ -1,187 +1,312 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pending Registrations - PIGGY Bank Admin</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-      background: #f5f5f5;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      background: white;
-      padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    .title {
-      color: #FF7B7B;
-      text-align: center;
-      margin-bottom: 30px;
-    }
-    .stats {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-    .stat-card {
-      flex: 1;
-      background: #FFE6E6;
-      padding: 20px;
-      border-radius: 8px;
-      text-align: center;
-      border-left: 4px solid #FF9898;
-    }
-    .stat-number {
-      font-size: 24px;
-      font-weight: bold;
-      color: #FF7B7B;
-    }
-    .stat-label {
-      font-size: 14px;
-      color: #666;
-      margin-top: 5px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-    th, td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid #ddd;
-    }
-    th {
-      background: #FF9898;
-      color: white;
-      font-weight: bold;
-    }
-    .status {
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .status-pending {
-      background: #FFF3CD;
-      color: #856404;
-    }
-    .status-verified {
-      background: #D4EDDA;
-      color: #155724;
-    }
-    .status-expired {
-      background: #F8D7DA;
-      color: #721C24;
-    }
-    .btn {
-      background: #FF9898;
-      color: white;
-      padding: 6px 12px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 12px;
-    }
-    .btn:hover {
-      background: #FF7B7B;
-    }
-    .no-data {
-      text-align: center;
-      color: #666;
-      font-style: italic;
-      padding: 40px;
-    }
-    .actions {
-      margin-bottom: 20px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1 class="title">🐷 Pending Registrations Admin</h1>
-    
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-number">{{ $pendingRegistrations->where('verified_at', null)->where('expires_at', '>', now())->count() }}</div>
-        <div class="stat-label">Pending Verifications</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">{{ $pendingRegistrations->where('verified_at', '!=', null)->count() }}</div>
-        <div class="stat-label">Verified (Ready)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">{{ $pendingRegistrations->where('expires_at', '<', now())->where('verified_at', null)->count() }}</div>
-        <div class="stat-label">Expired</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">{{ $pendingRegistrations->count() }}</div>
-        <div class="stat-label">Total Requests</div>
-      </div>
-    </div>
+@extends('admin.layout')
 
-    <div class="actions">
-      <a href="{{ route('test.registration') }}" class="btn">📝 Test Registration</a>
-      <a href="{{ route('register') }}" class="btn">🔗 Registration Page</a>
-      <a href="/" class="btn">🏠 Home</a>
-    </div>
+@section('title', 'Pending Registrations')
 
-    @if($pendingRegistrations->count() > 0)
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Initial Deposit</th>
-            <th>Status</th>
-            <th>Created</th>
-            <th>Expires</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($pendingRegistrations as $pending)
-            <tr>
-              <td>{{ $pending->first_name }} {{ $pending->last_name }}</td>
-              <td>{{ $pending->email }}</td>
-              <td>{{ $pending->phone }}</td>
-              <td>₱{{ number_format($pending->initial_deposit, 2) }}</td>
-              <td>
-                @if($pending->verified_at)
-                  <span class="status status-verified">Verified</span>
-                @elseif($pending->expires_at < now())
-                  <span class="status status-expired">Expired</span>
-                @else
-                  <span class="status status-pending">Pending</span>
-                @endif
-              </td>
-              <td>{{ $pending->created_at->format('M d, Y H:i') }}</td>
-              <td>{{ $pending->expires_at->format('M d, Y H:i') }}</td>
-              <td>
-                @if(!$pending->verified_at && $pending->expires_at > now())
-                  <a href="{{ $pending->getVerificationUrl() }}" class="btn" target="_blank">
-                    ✉️ Verify Link
-                  </a>
-                @endif
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
+@section('content')
+<div class="admin-header">
+    <div class="header-left">
+        <h1>Pending Registrations</h1>
+        <div class="breadcrumb">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a> / Pending Registrations
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="btn btn-primary" onclick="approveAll()">
+            <i class="fas fa-check-double"></i>
+            Approve All
+        </button>
+    </div>
+</div>
+
+<div class="content-padding">
+    @if(isset($pendingRegistrations) && $pendingRegistrations->count() > 0)
+        <!-- Summary Stats -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px;">
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #ff6b9d, #ff8a9b); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                        <i class="fas fa-user-clock" style="font-size: 20px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ $pendingRegistrations->count() }}</h3>
+                    <p style="color: #6b7280; font-size: 14px;">Pending Reviews</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                        <i class="fas fa-calendar-day" style="font-size: 20px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ isset($todayCount) ? $todayCount : 0 }}</h3>
+                    <p style="color: #6b7280; font-size: 14px;">Registered Today</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                        <i class="fas fa-clock" style="font-size: 20px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ isset($oldestDays) ? $oldestDays : 0 }}</h3>
+                    <p style="color: #6b7280; font-size: 14px;">Oldest (Days)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Registrations List -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Registration Requests</h3>
+                <div class="card-actions">
+                    <button class="btn btn-outline" onclick="refreshList()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAll" onchange="toggleAll(this)">
+                                </th>
+                                <th>User Information</th>
+                                <th>Contact Details</th>
+                                <th>Financial Info</th>
+                                <th>Verification</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pendingRegistrations as $registration)
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="registration-checkbox" value="{{ $registration->id }}">
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar-small">
+                                            {{ substr($registration->first_name, 0, 1) }}{{ substr($registration->last_name, 0, 1) }}
+                                        </div>
+                                        <div>
+                                            <div class="user-name">{{ $registration->first_name }} {{ $registration->last_name }}</div>
+                                            <div class="user-username">{{ $registration->email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <div>{{ $registration->phone }}</div>
+                                        <div class="text-muted">{{ $registration->city ?? 'N/A' }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <div style="font-weight: 500;">{{ $registration->occupation ?? 'Not specified' }}</div>
+                                        <div class="text-muted">₱{{ number_format($registration->monthly_income ?? 0) }}/mo</div>
+                                        <div style="font-size: 12px; color: #059669;">
+                                            Initial: ₱{{ number_format($registration->initial_deposit ?? 0) }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        @if($registration->verified_at)
+                                            <span class="status-badge status-active">
+                                                <i class="fas fa-check"></i> Verified
+                                            </span>
+                                        @else
+                                            <span class="status-badge status-pending">
+                                                <i class="fas fa-clock"></i> Pending
+                                            </span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-info">
+                                        <div>{{ $registration->created_at->format('M j, Y') }}</div>
+                                        <div class="text-muted">{{ $registration->created_at->format('g:i A') }}</div>
+                                        <div style="font-size: 11px; color: #6b7280;">
+                                            {{ $registration->created_at->diffForHumans() }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-primary btn-sm" onclick="approveRegistration({{ $registration->id }})">
+                                            <i class="fas fa-check"></i>
+                                            Approve
+                                        </button>
+                                        <button class="btn btn-outline btn-sm" onclick="rejectRegistration({{ $registration->id }})">
+                                            <i class="fas fa-times"></i>
+                                            Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     @else
-      <div class="no-data">
-        No pending registrations found. <br>
-        <a href="{{ route('test.registration') }}">Create a test registration</a>
-      </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="empty-state">
+                    <i class="fas fa-user-check"></i>
+                    <h3>No Pending Registrations</h3>
+                    <p>All registration requests have been processed. Great job!</p>
+                    <button class="btn btn-outline" onclick="refreshList()" style="margin-top: 16px;">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh List
+                    </button>
+                </div>
+            </div>
+        </div>
     @endif
-  </div>
-</body>
-</html>
+</div>
+
+<!-- Approve Registration Modal -->
+<div id="approveModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Approve Registration</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="approveForm" method="POST">
+            @csrf
+            <div class="modal-body">
+                <p>Are you sure you want to approve this registration?</p>
+                <p>This will create a user account and send welcome email to the applicant.</p>
+                
+                <div class="form-group">
+                    <label for="welcome_message">Welcome Message (Optional)</label>
+                    <textarea id="welcome_message" name="welcome_message" rows="3" placeholder="Add a personal welcome message..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i>
+                    Approve Registration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject Registration Modal -->
+<div id="rejectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Reject Registration</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="rejectForm" method="POST">
+            @csrf
+            <div class="modal-body">
+                <p>Are you sure you want to reject this registration?</p>
+                <p>The applicant will be notified via email about the rejection.</p>
+                
+                <div class="form-group">
+                    <label for="rejection_reason">Reason for Rejection</label>
+                    <textarea id="rejection_reason" name="reason" rows="3" placeholder="Enter reason for rejecting this registration..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-times"></i>
+                    Reject Registration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+let currentRegistrationId = null;
+
+function approveRegistration(registrationId) {
+    currentRegistrationId = registrationId;
+    const modal = document.getElementById('approveModal');
+    const form = document.getElementById('approveForm');
+    form.action = `/admin/pending-registrations/${registrationId}/approve`;
+    modal.style.display = 'flex';
+}
+
+function rejectRegistration(registrationId) {
+    currentRegistrationId = registrationId;
+    const modal = document.getElementById('rejectModal');
+    const form = document.getElementById('rejectForm');
+    form.action = `/admin/pending-registrations/${registrationId}/reject`;
+    modal.style.display = 'flex';
+}
+
+function approveAll() {
+    const checkboxes = document.querySelectorAll('.registration-checkbox:checked');
+    if (checkboxes.length === 0) {
+        alert('Please select at least one registration to approve.');
+        return;
+    }
+    
+    if (confirm(`Are you sure you want to approve ${checkboxes.length} registration(s)?`)) {
+        const ids = Array.from(checkboxes).map(cb => cb.value);
+        
+        // Create form and submit
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/pending-registrations/approve-multiple';
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = '_token';
+        csrfToken.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        form.appendChild(csrfToken);
+        
+        const idsInput = document.createElement('input');
+        idsInput.type = 'hidden';
+        idsInput.name = 'registration_ids';
+        idsInput.value = JSON.stringify(ids);
+        form.appendChild(idsInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function toggleAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.registration-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function refreshList() {
+    window.location.reload();
+}
+
+function closeModal() {
+    document.getElementById('approveModal').style.display = 'none';
+    document.getElementById('rejectModal').style.display = 'none';
+    currentRegistrationId = null;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const approveModal = document.getElementById('approveModal');
+    const rejectModal = document.getElementById('rejectModal');
+    
+    if (event.target === approveModal) {
+        approveModal.style.display = 'none';
+    }
+    if (event.target === rejectModal) {
+        rejectModal.style.display = 'none';
+    }
+}
+</script>
+@endsection

@@ -822,13 +822,22 @@
                     </div>
                 </div>
                 
-                <form method="POST" action="{{ route('logout') }}" style="display: inline;">
-                    @csrf
-                    <button type="submit" class="logout-btn">
-                        <i class="fas fa-sign-out-alt"></i>
-                        Logout
-                    </button>
-                </form>
+                <div style="display: flex; gap: 12px;">
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="logout-btn" style="background: #3b82f6; text-decoration: none;">
+                            <i class="fas fa-shield-alt"></i>
+                            Admin Panel
+                        </a>
+                    @endif
+                    
+                    <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                        @csrf
+                        <button type="submit" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </header>

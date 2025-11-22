@@ -214,6 +214,11 @@ class AuthController extends Controller
             //         ->with('warning', 'Please verify your email before signing in.');
             // }
 
+            // Check if user is admin and redirect to admin dashboard
+            if (Auth::user()->isAdmin()) {
+                return redirect()->intended(route('admin.dashboard'));
+            }
+
             return redirect()->intended(route('dashboard'));
         }
 

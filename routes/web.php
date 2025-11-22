@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportsController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -50,15 +53,49 @@ Route::get('/status', function () {
     return view('status', compact('totalPending', 'totalUsers', 'todayRegistrations', 'expiredPending', 'recentPending', 'recentUsers'));
 })->name('status');
 
-Route::get('/admin/pending-registrations', function () {
-    $pendingCount = \App\Models\PendingRegistration::count();
-    $todayCount = \App\Models\PendingRegistration::whereDate('created_at', today())->count();
-    $expiredCount = \App\Models\PendingRegistration::where('expires_at', '<', now())->count();
+// Admin Routes - Protected with admin middleware
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Dashboard
+    Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('dashboard');
     
-    $pendingRegistrations = \App\Models\PendingRegistration::orderBy('created_at', 'desc')->take(10)->get();
+    // User Management
+    Route::get('/users', [\App\Http\Controllers\AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}', [\App\Http\Controllers\AdminController::class, 'showUser'])->name('users.show');
+    Route::patch('/users/{user}/status', [\App\Http\Controllers\AdminController::class, 'updateUserStatus'])->name('users.status');
+    Route::patch('/users/{user}/admin', [\App\Http\Controllers\AdminController::class, 'toggleAdmin'])->name('users.admin');
     
-    return view('admin.pending-registrations', compact('pendingCount', 'todayCount', 'expiredCount', 'pendingRegistrations'));
-})->name('admin.pending.registrations');
+    // Account Management
+    Route::get('/accounts/export', [\App\Http\Controllers\AdminController::class, 'exportAccounts'])->name('accounts.export');
+    Route::get('/accounts', [\App\Http\Controllers\AdminController::class, 'accounts'])->name('accounts');
+    Route::get('/accounts/{account}', [\App\Http\Controllers\AdminController::class, 'showAccount'])->name('accounts.show');
+    Route::patch('/accounts/{account}/status', [\App\Http\Controllers\AdminController::class, 'updateAccountStatus'])->name('accounts.status');
+    Route::post('/accounts/{account}/freeze', [\App\Http\Controllers\AdminController::class, 'freezeAccount'])->name('accounts.freeze');
+    Route::post('/accounts/{account}/unfreeze', [\App\Http\Controllers\AdminController::class, 'unfreezeAccount'])->name('accounts.unfreeze');
+    
+    // Transaction Management
+    Route::get('/transactions/export', [\App\Http\Controllers\AdminController::class, 'exportTransactions'])->name('transactions.export');
+    Route::get('/transactions', [\App\Http\Controllers\AdminController::class, 'transactions'])->name('transactions');
+    Route::get('/transactions/{transaction}', [\App\Http\Controllers\AdminController::class, 'showTransaction'])->name('transactions.show');
+    Route::post('/transactions/{transaction}/approve', [\App\Http\Controllers\AdminController::class, 'approveTransaction'])->name('transactions.approve');
+    Route::post('/transactions/{transaction}/reject', [\App\Http\Controllers\AdminController::class, 'rejectTransaction'])->name('transactions.reject');
+    
+    // Reports & Analytics
+    Route::get('/reports', [\App\Http\Controllers\AdminController::class, 'reports'])->name('reports');
+    
+    // Data Export
+    Route::get('/export', [\App\Http\Controllers\AdminController::class, 'export'])->name('export');
+    
+    // Legacy Pending Registrations (updated to use controller)
+    Route::get('/pending-registrations', function () {
+        $pendingCount = \App\Models\PendingRegistration::count();
+        $todayCount = \App\Models\PendingRegistration::whereDate('created_at', today())->count();
+        $expiredCount = \App\Models\PendingRegistration::where('expires_at', '<', now())->count();
+        
+        $pendingRegistrations = \App\Models\PendingRegistration::orderBy('created_at', 'desc')->take(10)->get();
+        
+        return view('admin.pending-registrations', compact('pendingCount', 'todayCount', 'expiredCount', 'pendingRegistrations'));
+    })->name('pending.registrations');
+});
 
 // Additional testing routes
 Route::get('/test-accounts', function () {
@@ -157,28 +194,28 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transactions/{transaction}/details', [\App\Http\Controllers\TransactionController::class, 'details'])->name('transactions.details');
     Route::get('/transactions/export/csv', [\App\Http\Controllers\TransactionController::class, 'export'])->name('transactions.export');
     
+    // History Management
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+    Route::get('/history/{transaction}', [HistoryController::class, 'show'])->name('history.show');
+    Route::get('/history/export', [HistoryController::class, 'export'])->name('history.export');
+    Route::get('/history/analytics', [HistoryController::class, 'analytics'])->name('history.analytics');
+    
+    // Payment Processing
+    Route::get('/payment', [PaymentController::class, 'index'])->name('payment.index');
+    Route::get('/payment/category/{category}', [PaymentController::class, 'category'])->name('payment.category');
+    Route::get('/payment/company/{company}', [PaymentController::class, 'company'])->name('payment.company');
+    Route::post('/payment/process', [PaymentController::class, 'processPayment'])->name('payment.process');
+    
+    // Reports & Analytics
+    Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::get('/reports/account-statement', [ReportsController::class, 'accountStatement'])->name('reports.account-statement');
+    Route::get('/reports/financial-analysis', [ReportsController::class, 'financialAnalysis'])->name('reports.financial-analysis');
+    
     // Legacy routes for existing features
     Route::get('/transaction', [AccountController::class, 'transactions']);
-    Route::get('/history', [AccountController::class, 'history']);
     Route::get('/withdrawal', function () {
         return view('withdrawal');
     });
-    Route::get('/payment', function () {
-        return view('payment');
-    });
-    Route::get('/reports', function () {
-        return view('reports');
-    });
 });
 
-Route::get('/withdrawal', function () {
-    return view('withdrawal');
-});
 
-Route::get('/payment', function () {
-    return view('payment');
-});
-
-Route::get('/reports', function () {
-    return view('reports');
-});

@@ -16,20 +16,25 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
-        // Get user's primary account
-        $account = $user->account;
+        // Get user's primary active account
+        $account = $user->getPrimaryActiveAccount();
         
         if (!$account) {
-            // If no account exists, create one (shouldn't happen in normal flow)
-            $account = Account::create([
-                'user_id' => $user->id,
-                'account_number' => Account::generateAccountNumber(),
-                'account_type' => Account::TYPE_SAVINGS,
-                'balance' => 0.00,
-                'available_balance' => 0.00,
-                'status' => Account::STATUS_ACTIVE,
-                'branch_code' => '001001'
-            ]);
+            // If no active account exists, try to get any account
+            $account = $user->accounts()->first();
+            
+            if (!$account) {
+                // If no account exists at all, create one (shouldn't happen in normal flow)
+                $account = Account::create([
+                    'user_id' => $user->id,
+                    'account_number' => Account::generateAccountNumber(),
+                    'account_type' => Account::TYPE_SAVINGS,
+                    'balance' => 0.00,
+                    'available_balance' => 0.00,
+                    'status' => Account::STATUS_ACTIVE,
+                    'branch_code' => '001001'
+                ]);
+            }
         }
 
         // Get recent transactions
@@ -60,7 +65,7 @@ class DashboardController extends Controller
     public function transactions()
     {
         $user = Auth::user();
-        $account = $user->account;
+        $account = $user->getPrimaryActiveAccount();
         
         if (!$account) {
             return redirect()->route('dashboard')->with('error', 'Account not found.');
@@ -85,7 +90,7 @@ class DashboardController extends Controller
         ]);
 
         $user = Auth::user();
-        $senderAccount = $user->account;
+        $senderAccount = $user->getPrimaryActiveAccount();
 
         if (!$senderAccount || !$senderAccount->isActive()) {
             return back()->with('error', 'Your account is not available for transactions.');
