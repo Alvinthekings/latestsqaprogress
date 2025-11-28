@@ -31,7 +31,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle user registration (create pending registration)
+     * Handle user registration (create pending registration for admin approval)
      */
     public function register(Request $request)
     {
@@ -39,10 +39,10 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'email' => 'required|string|email|max:255|unique:users|unique:pending_registrations',
             'phone' => 'required|string|max:20',
             'date_of_birth' => 'required|date',
-            'gender' => 'required|in:male,female,other',
+            'gender' => 'required|in:male,female,other,prefer-not-to-say',
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
             'zip_code' => 'required|string|max:10',
@@ -50,6 +50,8 @@ class AuthController extends Controller
             'monthly_income' => 'required|numeric|min:0',
             'initial_deposit' => 'required|numeric|min:500',
             'password' => 'required|string|min:8|confirmed',
+            'terms_agreement' => 'required|accepted',
+            'age_verification' => 'required|accepted',
         ]);
 
         if ($validator->fails()) {
@@ -59,45 +61,41 @@ class AuthController extends Controller
         }
 
         try {
-            // Create user account directly (no email verification required)
-            $user = User::create([
-                'name' => $request->first_name . ' ' . $request->last_name,
+            // Create pending registration for admin approval
+            $pendingRegistration = PendingRegistration::create([
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'email_verified_at' => now(), // Mark as verified immediately
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'phone' => $request->phone,
+                'date_of_birth' => $request->date_of_birth,
+                'gender' => $request->gender,
+                'address' => $request->address,
+                'city' => $request->city,
+                'zip_code' => $request->zip_code,
+                'occupation' => $request->occupation,
+                'monthly_income' => $request->monthly_income,
+                'initial_deposit' => $request->initial_deposit,
+                'password_hash' => Hash::make($request->password),
+                'verification_token' => \Str::random(64),
+                'expires_at' => now()->addDays(7), // 7 days to verify
             ]);
 
-            // Create initial savings account with the deposit
-            $account = \App\Models\Account::create([
-                'user_id' => $user->id,
-                'account_number' => \App\Models\Account::generateAccountNumber(),
-                'account_type' => 'savings',
-                'balance' => $request->initial_deposit,
-                'available_balance' => $request->initial_deposit,
-                'status' => 'active',
-                'branch_code' => '001001'
-            ]);
+            // Store email in session for the status page
+            session(['user_email' => $request->email]);
 
-            // Create initial deposit transaction
-            \App\Models\Transaction::create([
-                'account_id' => $account->id,
-                'transaction_id' => \App\Models\Transaction::generateTransactionId(),
-                'type' => 'deposit',
-                'amount' => $request->initial_deposit,
-                'balance_before' => 0,
-                'balance_after' => $request->initial_deposit,
-                'description' => 'Initial Deposit - Account Opening',
-                'reference_number' => 'INIT' . rand(100000, 999999),
-                'status' => 'completed',
-            ]);
+            // Send notification to user about pending approval
+            try {
+                $pendingRegistration->notify(new PendingRegistrationVerification($pendingRegistration));
+            } catch (\Exception $e) {
+                // Continue even if email fails
+                \Log::warning('Failed to send registration email: ' . $e->getMessage());
+            }
 
-            // Log the user in automatically
-            Auth::login($user);
-            
-            return redirect()->route('dashboard')
-                ->with('success', 'Welcome to PIGGY Bank! Your account has been created successfully with an initial deposit of $' . number_format($request->initial_deposit, 2) . '.');
+            return redirect()->route('registration.status')
+                ->with('success', 'Registration submitted successfully! Your account is pending admin approval. You will receive an email notification once your account is approved.');
 
         } catch (\Exception $e) {
+            \Log::error('Registration failed: ' . $e->getMessage());
             return redirect()->back()
                 ->with('error', 'Registration failed. Please try again.')
                 ->withInput();
@@ -240,7 +238,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Show email verification notice page
+     * Show registration status page
      */
     public function verificationNotice(Request $request)
     {
@@ -253,7 +251,7 @@ class AuthController extends Controller
             $pendingCount = PendingRegistration::where('email', $email)->count();
         }
         
-        return view('auth.verification-notice', [
+        return view('auth.registration-status', [
             'email' => $email,
             'pendingCount' => $pendingCount,
             'hasPending' => $pendingCount > 0

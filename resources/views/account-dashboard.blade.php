@@ -764,14 +764,119 @@
             opacity: 0.5;
         }
 
+        /* Mobile menu toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: rgba(255, 152, 152, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 8px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .mobile-menu-toggle span {
+            width: 20px;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .mobile-nav-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 80px 20px 20px;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-nav-menu.active {
+            display: block;
+            transform: translateX(0);
+        }
+
+        .mobile-nav-item {
+            margin-bottom: 12px;
+        }
+
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav-link:hover {
+            background: rgba(255, 152, 152, 0.1);
+            color: #FF9898;
+        }
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            backdrop-filter: blur(2px);
+        }
+
+        .mobile-overlay.active {
+            display: block;
+        }
+
         /* Responsive Design */
         @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
             .dashboard-grid {
                 grid-template-columns: 1fr;
+                gap: 20px;
             }
 
             .header-content {
                 padding: 0 16px;
+                padding-left: 70px;
                 height: 70px;
             }
 
@@ -793,6 +898,68 @@
 
             .user-info {
                 display: none;
+            }
+
+            .account-actions {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .modal-content {
+                margin: 10px;
+                padding: 24px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                padding: 0 12px;
+                padding-left: 60px;
+                height: 64px;
+            }
+
+            .main-container {
+                padding: 16px 12px;
+            }
+
+            .welcome-title {
+                font-size: 20px;
+            }
+
+            .welcome-subtitle {
+                font-size: 14px;
+            }
+
+            .balance-amount {
+                font-size: 24px;
+            }
+
+            .account-card, .stats-card, .transactions-section {
+                padding: 20px 16px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .action-btn {
+                font-size: 13px;
+                padding: 10px 16px;
+            }
+
+            .modal-content {
+                margin: 5px;
+                padding: 20px 16px;
+            }
+
+            .form-input {
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+
+            .form-submit {
+                padding: 12px;
+                font-size: 14px;
             }
         }
 
@@ -957,6 +1124,55 @@
             </div>
         </div>
     </main>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Mobile Navigation Menu -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <nav class="mobile-nav-item">
+            <a href="{{ route('dashboard') }}" class="mobile-nav-link">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </a>
+        </nav>
+        <nav class="mobile-nav-item">
+            <a href="{{ route('transactions.index') }}" class="mobile-nav-link">
+                <i class="fas fa-history"></i>
+                Transaction History
+            </a>
+        </nav>
+        <nav class="mobile-nav-item">
+            <a href="#" class="mobile-nav-link" onclick="openModal('sendMoneyModal'); closeMobileMenu();">
+                <i class="fas fa-paper-plane"></i>
+                Send Money
+            </a>
+        </nav>
+        @if(auth()->user()->isAdmin())
+            <nav class="mobile-nav-item">
+                <a href="{{ route('admin.dashboard') }}" class="mobile-nav-link">
+                    <i class="fas fa-shield-alt"></i>
+                    Admin Panel
+                </a>
+            </nav>
+        @endif
+        <nav class="mobile-nav-item" style="margin-top: 20px;">
+            <form method="POST" action="{{ route('logout') }}" style="display: inline; width: 100%;">
+                @csrf
+                <button type="submit" class="mobile-nav-link" style="width: 100%; background: none; border: none; text-align: left; font: inherit; color: #ef4444;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </form>
+        </nav>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileMenu()"></div>
 
     <!-- Send Money Modal -->
     <div id="sendMoneyModal" class="modal">
@@ -1343,6 +1559,34 @@
                 summaryDiv.style.display = 'none';
             }
         }
+
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            const navMenu = document.getElementById('mobileNavMenu');
+            const overlay = document.getElementById('mobileOverlay');
+            const toggle = document.getElementById('mobileMenuToggle');
+            
+            navMenu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            toggle.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const navMenu = document.getElementById('mobileNavMenu');
+            const overlay = document.getElementById('mobileOverlay');
+            const toggle = document.getElementById('mobileMenuToggle');
+            
+            navMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            toggle.classList.remove('active');
+        }
+
+        // Close mobile menu when window is resized to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                closeMobileMenu();
+            }
+        });
 
         function resetSendMoneyForm() {
             document.getElementById('recipient_account').value = '';

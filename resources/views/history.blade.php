@@ -170,6 +170,129 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.05);
       border: 1px solid rgba(0,0,0,0.05);
     }
+
+    /* Mobile menu toggle */
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001;
+      background: #FF9898;
+      border: none;
+      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .mobile-menu-toggle span {
+      width: 20px;
+      height: 2px;
+      background: white;
+      transition: all 0.3s ease;
+      border-radius: 1px;
+    }
+
+    .mobile-menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .mobile-menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .mobile-menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(7px, -6px);
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      backdrop-filter: blur(2px);
+    }
+
+    .mobile-overlay.active {
+      display: block;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        height: 100vh;
+        z-index: 100;
+        width: 280px;
+        transition: left 0.3s ease;
+      }
+
+      .sidebar.active {
+        left: 0;
+      }
+
+      .mobile-menu-toggle {
+        display: flex;
+      }
+
+      .main-content {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .main-header {
+        padding: 20px;
+        padding-left: 80px;
+      }
+
+      .main-body {
+        padding: 20px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-header {
+        padding: 15px;
+        padding-left: 70px;
+      }
+
+      .main-body {
+        padding: 15px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
+
+      .brand-title {
+        font-size: 20px;
+      }
+
+      .nav-link {
+        font-size: 14px;
+        padding: 10px 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -240,5 +363,53 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileMenu()"></div>
+
+  <script>
+    function toggleMobileMenu() {
+      const sidebar = document.querySelector('.sidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      const toggle = document.getElementById('mobileMenuToggle');
+      
+      sidebar.classList.toggle('active');
+      overlay.classList.toggle('active');
+      toggle.classList.toggle('active');
+    }
+
+    function closeMobileMenu() {
+      const sidebar = document.querySelector('.sidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      const toggle = document.getElementById('mobileMenuToggle');
+      
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      toggle.classList.remove('active');
+    }
+
+    // Close mobile menu when clicking a nav link
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          closeMobileMenu();
+        }
+      });
+    });
+
+    // Close mobile menu when window is resized to desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeMobileMenu();
+      }
+    });
+  </script>
 </body>
 </html>

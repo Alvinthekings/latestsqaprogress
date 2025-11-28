@@ -666,4 +666,150 @@ class AdminController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
+    /**
+     * Show pending registrations for admin approval
+     */
+    public function pendingRegistrations()
+    {
+        $pendingRegistrations = PendingRegistration::whereNull('verified_at')
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+        
+        $stats = [
+            'total_pending' => PendingRegistration::whereNull('verified_at')->count(),
+            'today_pending' => PendingRegistration::whereNull('verified_at')
+                ->whereDate('created_at', today())->count(),
+            'expired_pending' => PendingRegistration::whereNull('verified_at')
+                ->where('expires_at', '<', now())->count(),
+        ];
+
+        return view('admin.pending-registrations', compact('pendingRegistrations', 'stats'));
+    }
+
+    /**
+     * Approve a pending registration and create user account
+     */
+    public function approvePendingRegistration(Request $request, $id)
+    {
+        try {
+            $pendingRegistration = PendingRegistration::findOrFail($id);
+
+            if ($pendingRegistration->isVerified()) {
+                return back()->with('error', 'Registration has already been processed.');
+            }
+
+            if ($pendingRegistration->isExpired()) {
+                return back()->with('error', 'Registration has expired and cannot be approved.');
+            }
+
+            // Check if email is already taken
+            if (User::where('email', $pendingRegistration->email)->exists()) {
+                return back()->with('error', 'Email is already registered.');
+            }
+
+            // Create the actual user account
+            $user = User::create([
+                'name' => $pendingRegistration->first_name . ' ' . $pendingRegistration->last_name,
+                'first_name' => $pendingRegistration->first_name,
+                'last_name' => $pendingRegistration->last_name,
+                'email' => $pendingRegistration->email,
+                'username' => $this->generateUsername($pendingRegistration->first_name, $pendingRegistration->last_name),
+                'phone' => $pendingRegistration->phone,
+                'date_of_birth' => $pendingRegistration->date_of_birth,
+                'gender' => $pendingRegistration->gender,
+                'address' => $pendingRegistration->address,
+                'city' => $pendingRegistration->city,
+                'zip_code' => $pendingRegistration->zip_code,
+                'occupation' => $pendingRegistration->occupation,
+                'monthly_income' => $pendingRegistration->monthly_income,
+                'initial_deposit' => $pendingRegistration->initial_deposit,
+                'password' => $pendingRegistration->password_hash,
+                'email_verified_at' => now(),
+                'status' => 'active',
+            ]);
+
+            // Create savings account
+            $account = Account::create([
+                'user_id' => $user->id,
+                'account_number' => Account::generateAccountNumber(),
+                'account_type' => Account::TYPE_SAVINGS,
+                'balance' => 0.00,
+                'available_balance' => 0.00,
+                'status' => Account::STATUS_ACTIVE,
+                'branch_code' => '001001'
+            ]);
+
+            // Make initial deposit if specified
+            if ($pendingRegistration->initial_deposit > 0) {
+                $account->deposit(
+                    $pendingRegistration->initial_deposit, 
+                    'Initial deposit upon account approval',
+                    [
+                        'deposit_type' => 'initial_opening',
+                        'source' => 'admin_approval',
+                        'approved_by' => auth()->user()->name,
+                        'currency' => 'PHP'
+                    ]
+                );
+            }
+
+            // Mark as verified and delete pending registration
+            $pendingRegistration->markAsVerified();
+            $pendingRegistration->delete();
+
+            return back()->with('success', "Registration approved successfully! User account created: {$user->email} with account number: {$account->account_number}");
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to approve registration: ' . $e->getMessage());
+            return back()->with('error', 'Failed to approve registration. Please try again.');
+        }
+    }
+
+    /**
+     * Reject a pending registration
+     */
+    public function rejectPendingRegistration(Request $request, $id)
+    {
+        $request->validate([
+            'rejection_reason' => 'nullable|string|max:500'
+        ]);
+
+        try {
+            $pendingRegistration = PendingRegistration::findOrFail($id);
+            $email = $pendingRegistration->email;
+            $reason = $request->rejection_reason ?: 'Registration did not meet our requirements.';
+
+            // Delete the pending registration
+            $pendingRegistration->delete();
+
+            // Optionally send rejection email notification here
+            // TODO: Implement rejection notification
+
+            return back()->with('success', "Registration for {$email} has been rejected.");
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to reject registration: ' . $e->getMessage());
+            return back()->with('error', 'Failed to reject registration. Please try again.');
+        }
+    }
+
+    /**
+     * Generate a unique username
+     */
+    private function generateUsername($firstName, $lastName)
+    {
+        $base = strtolower($firstName . '.' . $lastName);
+        $base = preg_replace('/[^a-z0-9.]/', '', $base);
+        
+        $username = $base;
+        $counter = 1;
+        
+        while (User::where('username', $username)->exists()) {
+            $username = $base . $counter;
+            $counter++;
+        }
+        
+        return $username;
+    }
 }

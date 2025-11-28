@@ -85,16 +85,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Data Export
     Route::get('/export', [\App\Http\Controllers\AdminController::class, 'export'])->name('export');
     
-    // Legacy Pending Registrations (updated to use controller)
-    Route::get('/pending-registrations', function () {
-        $pendingCount = \App\Models\PendingRegistration::count();
-        $todayCount = \App\Models\PendingRegistration::whereDate('created_at', today())->count();
-        $expiredCount = \App\Models\PendingRegistration::where('expires_at', '<', now())->count();
-        
-        $pendingRegistrations = \App\Models\PendingRegistration::orderBy('created_at', 'desc')->take(10)->get();
-        
-        return view('admin.pending-registrations', compact('pendingCount', 'todayCount', 'expiredCount', 'pendingRegistrations'));
-    })->name('pending.registrations');
+    // Pending Registrations Management
+    Route::get('/pending-registrations', [\App\Http\Controllers\AdminController::class, 'pendingRegistrations'])->name('pending.registrations');
+    Route::post('/pending-registrations/{id}/approve', [\App\Http\Controllers\AdminController::class, 'approvePendingRegistration'])->name('pending.registrations.approve');
+    Route::delete('/pending-registrations/{id}/reject', [\App\Http\Controllers\AdminController::class, 'rejectPendingRegistration'])->name('pending.registrations.reject');
 });
 
 // Additional testing routes

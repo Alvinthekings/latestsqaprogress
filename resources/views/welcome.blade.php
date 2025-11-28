@@ -9,14 +9,14 @@
   <style>
     body {
       margin: 0;
-      height: 100vh;
+      min-height: 100vh;
       background: #ff9999;
     }
 
     .wrapper {
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      min-height: 100vh;
     }
 
     /* Top Header Section */
@@ -26,16 +26,19 @@
       align-items: flex-start;
       padding: 20px;
       background: #ff9999;
+      flex-wrap: wrap;
     }
 
     .brand_section {
       flex: 1;
       padding-left: 40px;
+      min-width: 200px;
     }
 
     .nav_section {
       flex: 1;
       text-align: right;
+      min-width: 300px;
     }
 
     /* Main Content Section */
@@ -43,22 +46,26 @@
       display: flex;
       flex: 1;
       background: #ff9999;
+      align-items: center;
+      min-height: 500px;
     }
 
     .content_left {
-      width: fit;
+      flex: 1;
       padding-left: 60px;
+      padding-right: 20px;
       display: flex;
       flex-direction: column;
-      
+      max-width: 50%;
     }
 
     .content_right {
-      width: 60%;
+      flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow: visible;
+      position: relative;
+      max-width: 50%;
     }
 
     .footer {
@@ -78,16 +85,16 @@
     /* Typography Styles */
     .title {
       font-family: 'Lalezar', Arial, sans-serif;
-      font-size: 77px;
+      font-size: clamp(40px, 8vw, 77px);
       font-weight: normal;
       color: white;
       margin: 0;
-      margin-bottom: -50px;
+      margin-bottom: -30px;
     }
 
     .subtitle {
       font-family: 'Lalezar', Arial, sans-serif;
-      font-size: 25px;
+      font-size: clamp(18px, 3vw, 25px);
       font-weight: normal;
       color: #FFD3D3;
       margin: 0;
@@ -97,18 +104,19 @@
 
     .header {
       font-family: 'Lalezar', Arial, sans-serif;
-      font-size: 20px;
+      font-size: clamp(16px, 2.5vw, 20px);
       font-weight: normal;
       color: white;
       display: flex;
       justify-content: space-evenly;
-      
       align-items: center;
+      gap: 15px;
     }
 
     .header a {
       color: white;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .header a:hover {
@@ -117,15 +125,15 @@
 
     .description_title {
       font-family: 'Lalezar', Arial, sans-serif;
-      font-size: 70px;
+      font-size: clamp(35px, 7vw, 70px);
       font-weight: normal;
       color: #413131;
-      margin: 80px 0 -40px 0;
+      margin: 40px 0 -20px 0;
     }
 
     .description {
       font-family: 'Lalezar', Arial, sans-serif;
-      font-size: 33px;
+      font-size: clamp(20px, 3.5vw, 33px);
       font-weight: normal;
       color: #5F5151;
       line-height: 1.5;
@@ -195,14 +203,10 @@
     }
 
     .piggy_image {
-      width: 600px;
+      width: 100%;
+      max-width: 500px;
       height: auto;
       object-fit: contain;
-      position: absolute;
-      top: 300px;
-      left: 1000px;
-      transform: translate(-50%, -50%);
-      z-index: 10;
     }
 
     .signin_button {
@@ -212,14 +216,150 @@
       border-radius: 25px;
       text-decoration: none;
       font-weight: normal;
-      font-size: 16px;
+      font-size: clamp(14px, 2vw, 16px);
       display: inline-block;
+      white-space: nowrap;
     }
 
     .signin_button:hover {
       background: #f0f0f0;
       text-decoration: none;
       color: #ff9999 !important;
+    }
+
+    /* Mobile Navigation Toggle */
+    .mobile-menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 5px;
+    }
+
+    .mobile-menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: white;
+      margin: 2px 0;
+      transition: 0.3s;
+    }
+
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ff9999;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+
+    .mobile-nav.active {
+      display: flex;
+    }
+
+    .mobile-nav a {
+      color: white;
+      text-decoration: none;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .mobile-nav a:last-child {
+      border-bottom: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .top_header {
+        flex-direction: column;
+        position: relative;
+      }
+
+      .brand_section {
+        padding-left: 20px;
+        margin-bottom: 10px;
+      }
+
+      .nav_section {
+        text-align: left;
+        padding-left: 20px;
+        position: relative;
+      }
+
+      .header {
+        display: none;
+      }
+
+      .mobile-menu-toggle {
+        display: flex;
+      }
+
+      .main_content {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .content_left {
+        max-width: 100%;
+        padding: 0 20px;
+        margin-bottom: 30px;
+      }
+
+      .content_right {
+        max-width: 100%;
+        order: -1;
+        margin-bottom: 20px;
+      }
+
+      .description_title {
+        margin: 20px 0 -10px 0;
+      }
+
+      .piggy_image {
+        max-width: 300px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top_header {
+        padding: 15px;
+      }
+
+      .brand_section {
+        padding-left: 15px;
+      }
+
+      .nav_section {
+        padding-left: 15px;
+      }
+
+      .content_left {
+        padding: 0 15px;
+      }
+
+      .title {
+        margin-bottom: -20px;
+      }
+
+      .description_title {
+        margin: 15px 0 -5px 0;
+      }
+
+      .button {
+        font-size: 18px;
+        padding: 8px 15px;
+        gap: 10px;
+      }
+
+      .piggy_image {
+        max-width: 250px;
+      }
     }
   </style>
 </head>
@@ -233,6 +373,17 @@
       </div>
       <div class="nav_section">
         <div class="header">
+          <a href="#home">HOME</a>
+          <a href="#services">SERVICES</a>
+          <a href="#about">ABOUT US</a>
+          <a href="{{ url('/signin') }}" class="signin_button">SIGN IN</a>
+        </div>
+        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="mobile-nav" id="mobileNav">
           <a href="#home">HOME</a>
           <a href="#services">SERVICES</a>
           <a href="#about">ABOUT US</a>
@@ -260,9 +411,7 @@
       </div>
 
       <div class="content_right">
-        <div class="main_image">
-          <img src="{{ asset('images/piggy-bank.png') }}" alt="Piggy Bank" class="piggy_image">
-        </div>
+        <img src="{{ asset('images/piggy-bank.png') }}" alt="Piggy Bank" class="piggy_image">
       </div>
     </div>
 
@@ -272,5 +421,36 @@
       </svg>
     </div>
   </div>
+
+  <script>
+    function toggleMobileMenu() {
+      const mobileNav = document.getElementById('mobileNav');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      
+      mobileNav.classList.toggle('active');
+      toggle.classList.toggle('active');
+    }
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const mobileNav = document.getElementById('mobileNav');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      
+      if (!toggle.contains(event.target) && !mobileNav.contains(event.target)) {
+        mobileNav.classList.remove('active');
+        toggle.classList.remove('active');
+      }
+    });
+
+    // Close mobile menu when window is resized to desktop
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 768) {
+        const mobileNav = document.getElementById('mobileNav');
+        const toggle = document.querySelector('.mobile-menu-toggle');
+        mobileNav.classList.remove('active');
+        toggle.classList.remove('active');
+      }
+    });
+  </script>
 </body>
 </html>

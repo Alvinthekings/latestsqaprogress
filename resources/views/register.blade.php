@@ -507,6 +507,127 @@
     .form-row .form-group:last-child {
       margin-left: 8px;
     }
+
+    /* Enhanced Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 10px;
+      }
+
+      .container {
+        max-width: none;
+      }
+
+      .register-box {
+        padding: 30px 25px;
+        max-width: none;
+        margin: 10px;
+        max-height: none;
+      }
+
+      .back-button {
+        top: 20px;
+        left: 20px;
+        width: 48px;
+        height: 48px;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .form-row .form-group:first-child,
+      .form-row .form-group:last-child {
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .register-box h2 {
+        font-size: 22px;
+        margin-bottom: 28px;
+      }
+
+      .section-title {
+        font-size: 13px;
+      }
+
+      .password-container input {
+        padding: 12px 45px 12px 16px;
+      }
+
+      .password-toggle {
+        width: 28px;
+        height: 28px;
+        right: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 15px 5px;
+      }
+
+      .register-box {
+        padding: 25px 20px;
+        border-radius: 15px;
+      }
+
+      .back-button {
+        top: 15px;
+        left: 15px;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+      }
+
+      .register-box h2 {
+        font-size: 20px;
+        margin-bottom: 25px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        margin-bottom: 14px;
+      }
+
+      .register-box input,
+      .register-box select {
+        padding: 10px 14px;
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+
+      .password-container input {
+        padding: 10px 40px 10px 14px;
+      }
+
+      .password-toggle {
+        width: 26px;
+        height: 26px;
+        right: 10px;
+        font-size: 14px;
+      }
+
+      .register-btn {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+
+      .checkbox-container {
+        font-size: 12px;
+        gap: 10px;
+      }
+
+      .checkbox-container input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+      }
+
+      .form-section {
+        margin-bottom: 25px;
+      }
+    }
   </style>
 </head>
 <body>

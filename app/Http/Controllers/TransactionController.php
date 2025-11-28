@@ -216,7 +216,7 @@ class TransactionController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('description', 'LIKE', "%{$search}%")
                   ->orWhere('transaction_id', 'LIKE', "%{$search}%")
-                  ->orWhere('reference', 'LIKE', "%{$search}%");
+                  ->orWhere('reference_number', 'LIKE', "%{$search}%");
             });
         }
     }

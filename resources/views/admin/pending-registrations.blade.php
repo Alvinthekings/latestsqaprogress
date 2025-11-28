@@ -27,7 +27,7 @@
                     <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #ff6b9d, #ff8a9b); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
                         <i class="fas fa-user-clock" style="font-size: 20px; color: white;"></i>
                     </div>
-                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ $pendingRegistrations->count() }}</h3>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ $stats['total_pending'] }}</h3>
                     <p style="color: #6b7280; font-size: 14px;">Pending Reviews</p>
                 </div>
             </div>
@@ -37,7 +37,7 @@
                     <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
                         <i class="fas fa-calendar-day" style="font-size: 20px; color: white;"></i>
                     </div>
-                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ isset($todayCount) ? $todayCount : 0 }}</h3>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ $stats['today_pending'] }}</h3>
                     <p style="color: #6b7280; font-size: 14px;">Registered Today</p>
                 </div>
             </div>
@@ -45,10 +45,10 @@
             <div class="card">
                 <div class="card-body" style="text-align: center;">
                     <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
-                        <i class="fas fa-clock" style="font-size: 20px; color: white;"></i>
+                        <i class="fas fa-exclamation-triangle" style="font-size: 20px; color: white;"></i>
                     </div>
-                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ isset($oldestDays) ? $oldestDays : 0 }}</h3>
-                    <p style="color: #6b7280; font-size: 14px;">Oldest (Days)</p>
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">{{ $stats['expired_pending'] }}</h3>
+                    <p style="color: #6b7280; font-size: 14px;">Expired</p>
                 </div>
             </div>
         </div>
@@ -208,6 +208,7 @@
         </div>
         <form id="rejectForm" method="POST">
             @csrf
+            @method('DELETE')
             <div class="modal-body">
                 <p>Are you sure you want to reject this registration?</p>
                 <p>The applicant will be notified via email about the rejection.</p>
