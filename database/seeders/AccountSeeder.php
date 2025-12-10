@@ -94,7 +94,7 @@ class AccountSeeder extends Seeder
                 'name' => 'Mike Johnson',
                 'first_name' => 'Mike',
                 'last_name' => 'Johnson',
-                'email' => 'mike.johnson@example.com',
+                'email' => '    ',
                 'username' => 'mike.johnson',
                 'password' => bcrypt('password123'),
                 'phone' => '+639171234570',
