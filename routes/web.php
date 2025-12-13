@@ -213,3 +213,11 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+// Test Runner Routes
+Route::prefix('test-runner')->group(function () {
+    Route::get('/', [\App\Http\Controllers\TestRunnerController::class, 'index'])->name('test-runner.index');
+    Route::post('/run', [\App\Http\Controllers\TestRunnerController::class, 'runTest'])->name('test-runner.run');
+    Route::post('/run-all', [\App\Http\Controllers\TestRunnerController::class, 'runAllTests'])->name('test-runner.run-all');
+});
+
+

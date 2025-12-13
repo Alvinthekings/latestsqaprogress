@@ -5,7 +5,7 @@
  * Executes all module test files and provides a comprehensive summary
  */
 
-require_once __DIR__ . '/../vendor/autoload.php';
+// Laravel is already bootstrapped in controller context
 
 class TestRunner
 {

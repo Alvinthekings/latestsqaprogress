@@ -1,7 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
-
+// Load real Laravel models (Laravel is already bootstrapped in controller context)
 use App\Models\User;
 use App\Models\Account;
 use App\Models\Transaction;

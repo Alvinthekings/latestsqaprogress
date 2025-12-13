@@ -5,14 +5,7 @@
  * Tests for user registration, login, logout, and email verification
  */
 
-// Bootstrap Laravel environment
-require_once __DIR__ . '/../vendor/autoload.php';
-
-// Load Laravel application
-$app = require_once __DIR__ . '/../bootstrap/app.php';
-$app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
-
-// Load real Laravel models
+// Load real Laravel models (Laravel is already bootstrapped in controller context)
 use App\Models\User;
 use App\Models\Account;
 use App\Models\Transaction;

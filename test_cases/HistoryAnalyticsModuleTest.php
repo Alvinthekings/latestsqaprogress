@@ -5,16 +5,7 @@
  * Tests for transaction history, advanced filtering, analytics, and export functionality
  */
 
-// Bootstrap Laravel environment
-require_once __DIR__ . '/../vendor/autoload.php';
-
-// Load Laravel application
-$app = require_once __DIR__ . '/../bootstrap/app.php';
-if ($app && is_object($app) && method_exists($app, 'make')) {
-    $app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
-}
-
-// Load real Laravel models
+// Load real Laravel models (Laravel is already bootstrapped in controller context)
 use App\Models\User;
 use App\Models\Account;
 use App\Models\Transaction;
